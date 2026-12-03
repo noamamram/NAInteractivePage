@@ -1,49 +1,51 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState } from "react";
 import { translations } from "./translations";
 
 const LanguageContext = createContext(null);
+const STORAGE_KEY = "na-lang";
+
+function initialLang() {
+    try {
+        const fromUrl = new URLSearchParams(window.location.search).get("lang");
+        if (fromUrl === "en" || fromUrl === "he") return fromUrl;
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === "en" || saved === "he") return saved;
+    } catch {
+        /* storage unavailable */
+    }
+    return navigator.language?.toLowerCase().startsWith("he") ? "he" : "en";
+}
+
+function lookup(lang, key) {
+    let value = translations[lang];
+    for (const part of key.split(".")) value = value?.[part];
+    return value;
+}
 
 export function LanguageProvider({ children }) {
-    const [lang, setLangState] = useState(() => {
-        const saved = localStorage.getItem("na-lang");
-        if (saved === "en" || saved === "he") return saved;
-        return "en";
-    });
+    const [lang, setLangState] = useState(initialLang);
+    const dir = lang === "he" ? "rtl" : "ltr";
 
-    useEffect(() => {
-        localStorage.setItem("na-lang", lang);
+    // Layout effect: <html lang/dir> must be correct before paint to avoid an RTL flash.
+    useLayoutEffect(() => {
+        try {
+            localStorage.setItem(STORAGE_KEY, lang);
+        } catch {
+            /* ignore */
+        }
         document.documentElement.lang = lang;
-        document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
-    }, [lang]);
+        document.documentElement.dir = dir;
+    }, [lang, dir]);
 
     const setLang = useCallback((next) => {
         if (next === "en" || next === "he") setLangState(next);
     }, []);
 
-    const t = useCallback(
-        (key) => {
-            const parts = key.split(".");
-            let value = translations[lang];
-            for (const part of parts) {
-                value = value?.[part];
-            }
-            if (value != null) return value;
-            let fallback = translations.en;
-            for (const part of parts) {
-                fallback = fallback?.[part];
-            }
-            return fallback ?? key;
-        },
-        [lang]
-    );
+    const t = useCallback((key) => lookup(lang, key) ?? lookup("en", key) ?? key, [lang]);
 
-    return (
-        <LanguageContext.Provider
-            value={{ lang, setLang, t, dir: lang === "he" ? "rtl" : "ltr" }}
-        >
-            {children}
-        </LanguageContext.Provider>
-    );
+    const value = useMemo(() => ({ lang, setLang, t, dir }), [lang, setLang, t, dir]);
+    return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {
@@ -52,41 +54,24 @@ export function useLanguage() {
     return ctx;
 }
 
-export function LanguageSwitcher({ muted, compact = false, onSwitch }) {
+export function LanguageSwitcher({ onSwitch }) {
     const { lang, setLang, t } = useLanguage();
-
-    const btnStyle = (active) => ({
-        background: active ? "rgba(30, 136, 229, 0.2)" : "transparent",
-        border: `1px solid ${active ? "#1e88e5" : "rgba(30, 136, 229, 0.22)"}`,
-        color: active ? "#1e88e5" : "#7a8599",
-        padding: compact ? "6px 8px" : "6px 10px",
-        fontSize: compact ? 9 : 10,
-        letterSpacing: "0.12em",
-        cursor: "pointer",
-        fontFamily: "'Space Mono', ui-monospace, monospace",
-        minWidth: compact ? 32 : 36,
-        lineHeight: 1,
-    });
-
     return (
-        <div
-            role="group"
-            aria-label={t("lang.switchAria")}
-            style={{ display: "flex", gap: 4, alignItems: "center" }}
-        >
+        <div role="group" aria-label={t("lang.switchAria")} className="lang-switch">
             {["en", "he"].map((code) => (
                 <button
                     key={code}
                     type="button"
-                    className="mono"
+                    lang={code}
+                    className="lang-switch__btn"
                     aria-pressed={lang === code}
+                    aria-label={t(`lang.${code}Name`)}
                     onClick={() => {
                         if (lang !== code) {
                             onSwitch?.();
                             setLang(code);
                         }
                     }}
-                    style={btnStyle(lang === code)}
                 >
                     {t(`lang.${code}`)}
                 </button>

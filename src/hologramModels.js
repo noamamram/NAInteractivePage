@@ -464,7 +464,7 @@ export function buildShirtModel() {
         white,
         [0, 0.04, 0.11]
     );
-    const torsoBack = addMesh(
+    addMesh(
         shirtMesh,
         new THREE.BoxGeometry(0.74, 1.28, 0.14),
         white,
@@ -1263,4 +1263,31 @@ export function createHologramAnimator(kind, state) {
             });
         }
     };
+}
+
+/**
+ * Prepared template per kind (GLB downloaded + normalised once, shared by every
+ * chamber). Concurrent callers share the same promise, so rapid hover changes
+ * never start duplicate loads.
+ */
+const templatePromises = new Map();
+
+function getHologramTemplate(kind) {
+    if (!templatePromises.has(kind)) {
+        const p = warmHologramModel(kind).catch((err) => {
+            templatePromises.delete(kind); // allow a retry on the next hover
+            throw err;
+        });
+        templatePromises.set(kind, p);
+    }
+    return templatePromises.get(kind);
+}
+
+/**
+ * A fresh instance for one chamber. Geometry, materials and textures stay owned
+ * by the cached template — callers must NOT dispose them, only detach the root.
+ */
+export async function createHologramInstance(kind) {
+    const template = await getHologramTemplate(kind);
+    return clonePreparedModel(template, kind);
 }

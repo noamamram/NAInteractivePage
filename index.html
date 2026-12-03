@@ -1,22 +1,112 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Noam Amram — Unity Developer | XR &amp; Interactive Systems | System Design &amp; 3D | AI Integration</title>
+    <meta name="description" content="Portfolio of Noam Amram (NA Interactive): Unity and XR developer building VR training simulators, interactive 3D systems, haptics SDKs and AI-driven experiences — plus web experiences." />
+    <link rel="canonical" href="https://na-interactive-page.vercel.app/" />
+    <meta name="author" content="Noam Amram" />
     <meta name="theme-color" content="#0a0e14" />
     <meta name="color-scheme" content="dark" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"
-    />
-    <title>NA Interactive</title>
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NA Interactive" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="he_IL" />
+    <meta property="og:title" content="Noam Amram — Unity Developer | XR &amp; Interactive Systems | System Design &amp; 3D | AI Integration" />
+    <meta property="og:description" content="Portfolio of Noam Amram (NA Interactive): Unity and XR developer building VR training simulators, interactive 3D systems, haptics SDKs and AI-driven experiences — plus web experiences." />
+    <meta property="og:url" content="https://na-interactive-page.vercel.app/" />
+    <meta property="og:image" content="https://na-interactive-page.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NA Interactive — Noam Amram, Unity Developer | XR &amp; Interactive Systems | System Design &amp; 3D | AI Integration" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Noam Amram — Unity Developer | XR &amp; Interactive Systems | System Design &amp; 3D | AI Integration" />
+    <meta name="twitter:description" content="Unity and XR developer building VR training simulators, interactive 3D systems, haptics SDKs and AI-driven experiences." />
+    <meta name="twitter:image" content="https://na-interactive-page.vercel.app/og-image.png" />
+
+    <!-- Self-hosted fonts (OFL). Critical faces are preloaded; see @font-face in src/styles/site.css. -->
+    <link rel="preload" href="/fonts/space-mono-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // Resolve the language before first paint: correct lang/dir (no RTL flash) and
+      // preload the Hebrew faces only for Hebrew visitors. Mirrors src/i18n/LanguageProvider.jsx.
+      (function () {
+        var lang = "en";
+        try {
+          var q = new URLSearchParams(location.search).get("lang");
+          var saved = localStorage.getItem("na-lang");
+          lang = q === "he" || q === "en" ? q : saved === "he" || saved === "en" ? saved : /^he/i.test(navigator.language || "") ? "he" : "en";
+        } catch (e) {}
+        var html = document.documentElement;
+        html.lang = lang;
+        html.dir = lang === "he" ? "rtl" : "ltr";
+        if (lang === "he") {
+          ["400", "600"].forEach(function (w) {
+            var l = document.createElement("link");
+            l.rel = "preload"; l.as = "font"; l.type = "font/woff2"; l.crossOrigin = "anonymous";
+            l.href = "/fonts/ibm-plex-sans-hebrew-hebrew-" + w + "-normal.woff2";
+            document.head.appendChild(l);
+          });
+        }
+      })();
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://na-interactive-page.vercel.app/#person",
+            "name": "Noam Amram",
+            "alternateName": "נועם עמרם",
+            "jobTitle": "Unity Developer | XR & Interactive Systems | System Design & 3D | AI Integration",
+            "url": "https://na-interactive-page.vercel.app/",
+            "image": "https://na-interactive-page.vercel.app/og-image.png",
+            "worksFor": { "@type": "Organization", "name": "Plectrum LTD" },
+            "address": { "@type": "PostalAddress", "addressLocality": "Modi'in", "addressCountry": "IL" },
+            "alumniOf": { "@type": "CollegeOrUniversity", "name": "The Academic College of Tel Aviv–Yaffo" },
+            "knowsAbout": ["Unity", "C#", "Virtual Reality", "Extended Reality", "OpenXR", "Simulation", "Haptics", "AI integration", "React"],
+            "knowsLanguage": ["he", "en"],
+            "sameAs": ["https://www.linkedin.com/in/noam-amram/", "https://github.com/noamamram"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://na-interactive-page.vercel.app/#website",
+            "url": "https://na-interactive-page.vercel.app/",
+            "name": "NA Interactive — Noam Amram",
+            "inLanguage": ["en", "he"],
+            "publisher": { "@id": "https://na-interactive-page.vercel.app/#person" }
+          },
+          {
+            "@type": "ProfessionalService",
+            "@id": "https://na-interactive-page.vercel.app/#service",
+            "name": "NA Interactive",
+            "url": "https://na-interactive-page.vercel.app/",
+            "logo": "https://na-interactive-page.vercel.app/logo.png",
+            "description": "Unity, XR and interactive-systems development: VR training simulators, interactive 3D products, haptics SDKs, AI integration and web experiences.",
+            "founder": { "@id": "https://na-interactive-page.vercel.app/#person" },
+            "areaServed": "IL"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="padding:24px;color:#e8edf5;font-family:sans-serif">
+        Noam Amram — Unity Developer | XR &amp; Interactive Systems | System Design &amp; 3D | AI Integration.
+        Contact: <a href="mailto:noamamram10@gmail.com" style="color:#4fc3f7">noamamram10@gmail.com</a>
+      </p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

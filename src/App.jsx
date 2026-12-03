@@ -1,81 +1,37 @@
-import { useEffect, useState } from "react";
-import Portfolio from "./portfolio";
+import { createBrowserRouter, RouterProvider, useOutletContext } from "react-router";
+import { Analytics } from "@vercel/analytics/react";
 import { LanguageProvider } from "./i18n/LanguageProvider";
-import LoadingScreen from "./LoadingScreen";
-import { preloadSiteAssets } from "./preloadAssets";
+import Layout from "./routes/Layout";
+import HomePage from "./routes/HomePage";
+import ProjectPage from "./routes/ProjectPage";
 
-const MIN_LOAD_MS = 3800;
+function Home() {
+    const ctx = useOutletContext();
+    return <HomePage {...ctx} />;
+}
+function Project() {
+    const { muted } = useOutletContext();
+    return <ProjectPage muted={muted} />;
+}
 
-function App() {
-    const [ready, setReady] = useState(false);
-    const [fadingOut, setFadingOut] = useState(false);
-    const [finishing, setFinishing] = useState(false);
-    const [targetProgress, setTargetProgress] = useState(0);
-    const [label, setLabel] = useState("INITIALIZING");
+const router = createBrowserRouter([
+    {
+        path: "/",
+        element: <Layout />,
+        children: [
+            { index: true, element: <Home /> },
+            { path: "projects/:slug", element: <Project /> },
+            { path: "*", element: <Project /> },
+        ],
+    },
+]);
 
-    useEffect(() => {
-        let fadeTimer;
-        let unmountTimer;
-        let cancelled = false;
-        const startedAt = performance.now();
-
-        preloadSiteAssets({
-            onProgress: (value, nextLabel) => {
-                if (cancelled) return;
-                setTargetProgress(value);
-                if (nextLabel) setLabel(nextLabel);
-            },
-        })
-            .then(async () => {
-                if (cancelled) return;
-
-                const elapsed = performance.now() - startedAt;
-                const wait = Math.max(0, MIN_LOAD_MS - elapsed);
-                if (wait > 0) {
-                    await new Promise((resolve) => window.setTimeout(resolve, wait));
-                }
-                if (cancelled) return;
-
-                setTargetProgress(1);
-                setLabel("READY");
-                setFinishing(true);
-
-                await new Promise((resolve) => window.setTimeout(resolve, 900));
-                if (cancelled) return;
-
-                setFadingOut(true);
-                fadeTimer = window.setTimeout(() => setReady(true), 520);
-                unmountTimer = window.setTimeout(() => setFadingOut(false), 1100);
-            })
-            .catch(() => {
-                if (cancelled) return;
-                setTargetProgress(1);
-                setLabel("READY");
-                setReady(true);
-            });
-
-        return () => {
-            cancelled = true;
-            window.clearTimeout(fadeTimer);
-            window.clearTimeout(unmountTimer);
-        };
-    }, []);
-
-    const showLoader = !ready || fadingOut;
-
+export default function App() {
     return (
         <LanguageProvider>
-            {showLoader && (
-                <LoadingScreen
-                    targetProgress={targetProgress}
-                    label={label}
-                    fadingOut={fadingOut}
-                    finishing={finishing}
-                />
-            )}
-            {ready && <Portfolio />}
+            <RouterProvider router={router} />
+            {/* Vercel Web Analytics — mounted once at the root; SPA route changes are tracked automatically. */}
+            <Analytics />
         </LanguageProvider>
     );
 }
-
-export default App;
