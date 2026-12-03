@@ -1,7 +1,8 @@
+/* eslint-disable react-refresh/only-export-components -- bidi helpers + tiny components */
 const HEBREW_CHAR = /[\u0590-\u05FF\uFB1D-\uFB4F]/;
 const HEBREW_PREFIX = new Set(["ב", "ל", "ו", "כ", "מ", "ה"]);
 const TRAILING_PUNCT = /[,.:;]$/;
-const LATIN_WORD_START = /[A-Za-z0-9#@(\[]/;
+const LATIN_WORD_START = /[A-Za-z0-9#@([]/;
 
 function isHebrewChar(ch) {
     return HEBREW_CHAR.test(ch);
