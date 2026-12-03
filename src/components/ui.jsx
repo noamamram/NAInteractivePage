@@ -76,3 +76,18 @@ export function Dialog({ open, onClose, labelledBy, children, className = "" }) 
         </dialog>
     );
 }
+
+/** Loading state for a 3D stage: scan ring + label (+ percent when known); fades out when done. */
+export function Loader3D({ active, label, progress }) {
+    const { t } = useLanguage();
+    const pct = progress != null && progress > 0 ? Math.round(progress * 100) : null;
+    return (
+        <div className={`loader3d${active ? " is-on" : ""}`} aria-hidden="true">
+            <span className="loader3d__ring" />
+            <span className="loader3d__label mono">
+                {label || t("a11y.loading3d")}
+                {pct != null && pct < 100 ? ` ${pct}%` : ""}
+            </span>
+        </div>
+    );
+}

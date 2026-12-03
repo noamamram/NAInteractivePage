@@ -9,7 +9,7 @@ const HeroParticles = lazy(() => import("./HeroParticles"));
 
 /**
  * Defer the decorative WebGL field until the browser is idle, so text paints first (LCP).
- * Skipped on phones, reduced-motion and data-saver: the CSS grid backdrop remains.
+ * Skipped with reduced motion and data-saver: the CSS grid backdrop remains.
  */
 function useIdleMount(enabled) {
     const [ready, setReady] = useState(false);
@@ -25,7 +25,7 @@ function useIdleMount(enabled) {
 
 export default function Hero({ mouseRef, isMobile, muted }) {
     const { t, dir, lang } = useLanguage();
-    const particles = useIdleMount(!isMobile);
+    const particles = useIdleMount(true);
     const jump = (id) => (e) => {
         e.preventDefault();
         SFX.click(muted);

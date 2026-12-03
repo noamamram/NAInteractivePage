@@ -3,7 +3,11 @@ import * as THREE from "three";
 import { C } from "../lib/theme";
 import { maxPixelRatio, prefersReducedMotion, runWhileVisible } from "../lib/hooks";
 
-/** Decorative particle field behind the hero. Pauses off-screen / in background tabs. */
+/**
+ * Decorative particle field behind the hero that leans toward the pointer. On phones the finger
+ * (or phone tilt) drives it; with no input for a while it follows a slow drifting point instead.
+ * Pauses off-screen / in background tabs.
+ */
 export default function HeroParticles({ mouseRef, isMobile }) {
     const mountRef = useRef(null);
 
@@ -49,7 +53,7 @@ export default function HeroParticles({ mouseRef, isMobile }) {
         geom.setAttribute("position", new THREE.BufferAttribute(positions, 3));
         geom.setAttribute("color", new THREE.BufferAttribute(colors, 3));
         const mat = new THREE.PointsMaterial({
-            size: 0.08,
+            size: isMobile ? 0.12 : 0.08,
             vertexColors: true,
             transparent: true,
             opacity: 0.8,
@@ -60,15 +64,29 @@ export default function HeroParticles({ mouseRef, isMobile }) {
         scene.add(points);
 
         let t = 0;
+        let time = 0;
+        let mx = 0;
+        let my = 0;
         const frame = (dt) => {
             t += dt * 0.18;
-            const mx = mouseRef.current.nx;
-            const my = mouseRef.current.ny;
+            time += dt;
+            const m = mouseRef.current;
+            let tx = m.nx;
+            let ty = m.ny;
+            if (isMobile && performance.now() - m.lastMove > 2500) {
+                // Idle on a phone: an invisible "cursor" drifts so the field still feels alive.
+                tx = Math.sin(time * 0.35) * 0.7;
+                ty = Math.sin(time * 0.23 + 1) * 0.5;
+            }
+            // Smoothed follow (touch / tilt input is jumpy; on desktop it stays snappy).
+            const k = 1 - Math.exp(-(isMobile ? 3 : 12) * dt);
+            mx += (tx - mx) * k;
+            my += (ty - my) * k;
             const arr = geom.attributes.position.array;
             for (let i = 0; i < count; i++) {
                 const breath = 1 + Math.sin(t + i * 0.1) * 0.03;
-                arr[i * 3] = origin[i * 3] * breath + mx * 2;
-                arr[i * 3 + 1] = origin[i * 3 + 1] * breath + my * 2;
+                arr[i * 3] = origin[i * 3] * breath + mx * (isMobile ? 3 : 2);
+                arr[i * 3 + 1] = origin[i * 3 + 1] * breath + my * (isMobile ? 3 : 2);
                 arr[i * 3 + 2] = origin[i * 3 + 2] * breath;
             }
             geom.attributes.position.needsUpdate = true;

@@ -12,6 +12,7 @@ export const translations = {
         a11y: {
             skip: "Skip to main content",
             newTab: "(opens in a new tab)",
+            loading3d: "Loading 3D",
             close: "Close",
             menu: "Menu",
             mainNav: "Main navigation",
@@ -85,6 +86,7 @@ export const translations = {
             standby: "○ STANDBY",
             awaitingTarget: "AWAITING_TARGET",
             hoverHint: "Select or focus a role to project its 3D asset into the chamber.",
+            scrollHint: "Scroll through the roles to project each one into the chamber.",
             stack: "Stack",
         },
         works: {
@@ -221,6 +223,7 @@ export const translations = {
         a11y: {
             skip: "דילוג לתוכן הראשי",
             newTab: "(נפתח בכרטיסייה חדשה)",
+            loading3d: "טוען תלת־ממד",
             close: "סגירה",
             menu: "תפריט",
             mainNav: "ניווט ראשי",
@@ -294,6 +297,7 @@ export const translations = {
             standby: "○ המתנה",
             awaitingTarget: "ממתין_ליעד",
             hoverHint: "בחרו תפקיד או העבירו אליו פוקוס כדי להקרין את הנכס התלת־ממדי שלו.",
+            scrollHint: "גללו בין התפקידים כדי להקרין כל אחד מהם לתא.",
             stack: "טכנולוגיות",
         },
         works: {

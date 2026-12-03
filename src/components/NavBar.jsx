@@ -70,6 +70,10 @@ export default function NavBar({ muted, setMuted }) {
     const onHome = pathname === "/";
     const [menuOpen, setMenuOpen] = useState(false);
     const hidden = useHideOnScroll(menuOpen);
+    // Sticky panels (3D chamber, contact operator) read this to sit flush under the bar or the top edge.
+    useEffect(() => {
+        document.documentElement.dataset.nav = hidden ? "hidden" : "shown";
+    }, [hidden]);
     const active = useActiveSection(onHome);
     const menuBtnRef = useRef(null);
 

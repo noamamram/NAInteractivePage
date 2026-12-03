@@ -1,11 +1,11 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { useLanguage } from "../i18n/LanguageProvider";
 import { getExperience } from "../i18n/translations";
 import { LtrSpan, MixedText } from "../i18n/bidi";
 import { SFX } from "../lib/sfx";
-import { hasWebGL, useInView } from "../lib/hooks";
+import { hasWebGL, useInView, useMediaQuery, useScrollFocus } from "../lib/hooks";
 import SectionHeader from "./SectionHeader";
-import { Dialog, Reveal } from "./ui";
+import { Dialog, Loader3D, Reveal } from "./ui";
 import Icon from "./Icons";
 
 const ProjectHologram = lazy(() => import("./ProjectHologram"));
@@ -13,7 +13,8 @@ const ProjectHologram = lazy(() => import("./ProjectHologram"));
 function HoloChamber({ kind, live, isMobile }) {
     const { t } = useLanguage();
     const ref = useRef(null);
-    const near = useInView(ref, { rootMargin: "300px" });
+    // Start fetching well before the chamber scrolls in, so the model is usually ready on arrival.
+    const near = useInView(ref, { rootMargin: "900px 0px" });
     const [webgl] = useState(hasWebGL);
     return (
         <div ref={ref} className="holo scanline" aria-hidden="true">
@@ -26,10 +27,12 @@ function HoloChamber({ kind, live, isMobile }) {
                 <span className={live ? "is-live" : ""}>{live ? t("experience.live") : t("experience.standby")}</span>
             </div>
             <div className="holo__stage">
-                {near && webgl && (
-                    <Suspense fallback={null}>
+                {near && webgl ? (
+                    <Suspense fallback={<Loader3D active />}>
                         <ProjectHologram kind={kind} isMobile={isMobile} />
                     </Suspense>
+                ) : (
+                    webgl && <Loader3D active />
                 )}
             </div>
         </div>
@@ -43,6 +46,17 @@ export default function Experience({ muted, isMobile }) {
     const [touched, setTouched] = useState(false);
     const [openId, setOpenId] = useState(null);
     const active = items.find((i) => i.id === activeId) || items[0];
+    // Single-column layouts (phones / tablets): the chamber sticks above the list and the card
+    // scrolled to the middle of the free area becomes active, like hovering on desktop.
+    const stacked = useMediaQuery("(max-width: 1023px)");
+    const chamberRef = useRef(null);
+    const cardRefs = useRef({});
+    const onScrollFocus = useCallback((id) => {
+        if (!id) return;
+        setActiveId(id);
+        setTouched(true);
+    }, []);
+    useScrollFocus({ enabled: stacked, itemsRef: cardRefs, obstacleRef: chamberRef, onFocus: onScrollFocus });
     const opened = items.find((i) => i.id === openId);
 
     const activate = (id) => {
@@ -59,6 +73,7 @@ export default function Experience({ muted, isMobile }) {
                     {items.map((p, i) => (
                         <Reveal as="li" key={p.id} delay={i * 60}>
                             <article
+                                ref={(el) => (cardRefs.current[p.id] = el)}
                                 className={`xp-card${p.id === activeId && touched ? " is-active" : ""}`}
                                 onPointerEnter={() => activate(p.id)}
                                 onFocus={() => activate(p.id)}
@@ -93,14 +108,12 @@ export default function Experience({ muted, isMobile }) {
                         </Reveal>
                     ))}
                 </ol>
-                {!isMobile && (
-                    <div className="xp__chamber">
-                        <HoloChamber kind={active.kind} live={touched} isMobile={false} />
-                        <p className="xp__hint">
-                            <MixedText dir={dir}>{touched ? `${active.org} — ${active.role}` : t("experience.hoverHint")}</MixedText>
-                        </p>
-                    </div>
-                )}
+                <div className="xp__chamber" ref={chamberRef}>
+                    <HoloChamber kind={active.kind} live={touched} isMobile={isMobile} />
+                    <p className="xp__hint">
+                        <MixedText dir={dir}>{touched ? `${active.org} — ${active.role}` : t(stacked ? "experience.scrollHint" : "experience.hoverHint")}</MixedText>
+                    </p>
+                </div>
             </div>
 
             <Dialog open={!!opened} onClose={() => setOpenId(null)} labelledBy="xp-dialog-title" className="xp-dialog">
