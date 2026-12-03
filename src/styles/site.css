@@ -92,13 +92,17 @@
     --navy: #0d2847;
     --navy-2: #0a1f3a;
 
-    --font-display: "Space Mono", "IBM Plex Sans Hebrew", ui-monospace, monospace;
+    /* Two families only: IBM Plex Sans (+ Hebrew) for headings and text, Space Mono for small labels. */
+    --font-display: "IBM Plex Sans", "IBM Plex Sans Hebrew", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "Space Mono", "IBM Plex Sans Hebrew", ui-monospace, monospace;
+    --track-label: 0.1em;
     --font-body: "IBM Plex Sans", "IBM Plex Sans Hebrew", system-ui, -apple-system, "Segoe UI", sans-serif;
 
     --radius: 4px;
     --gutter: clamp(16px, 4vw, 40px);
     --section-pad: clamp(72px, 10vw, 128px);
     --nav-h: 64px;
+    --sticky-top: calc(var(--nav-h) + 8px);
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     color-scheme: dark;
 }
@@ -174,7 +178,7 @@ a {
 }
 
 .mono {
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
 }
 
 .sr-only {
@@ -280,7 +284,7 @@ a {
     padding: 12px 22px;
     border: 1px solid transparent;
     border-radius: var(--radius);
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
     font-size: 0.875rem;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -370,10 +374,10 @@ a {
 
 .label {
     margin: 0 0 12px;
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
     font-size: 0.8125rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--accent);
 }
@@ -395,7 +399,7 @@ a {
     padding: 4px 10px;
     border: 1px solid var(--line);
     border-radius: 2px;
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
     font-size: 0.75rem;
     color: var(--blue-text);
     background: rgba(30, 136, 229, 0.06);
@@ -470,6 +474,10 @@ a {
     transition: transform 0.3s var(--ease);
 }
 
+html[data-nav="hidden"] {
+    --sticky-top: 8px;
+}
+
 .nav.is-hidden {
     transform: translateY(-105%);
 }
@@ -515,10 +523,10 @@ a {
 }
 
 .brand__name {
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
     font-weight: 700;
     font-size: 0.875rem;
-    letter-spacing: 0.14em;
+    letter-spacing: var(--track-label);
     color: var(--text);
     white-space: nowrap;
 }
@@ -549,9 +557,9 @@ a {
     padding: 0 12px;
     color: var(--text-dim);
     text-decoration: none;
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
     font-size: 0.8125rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     border-bottom: 2px solid transparent;
     transition:
@@ -588,7 +596,7 @@ a {
     border-radius: 2px;
     background: transparent;
     color: var(--text-dim);
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
     font-size: 0.8125rem;
     font-weight: 700;
     cursor: pointer;
@@ -667,7 +675,7 @@ a {
 .section-head__kicker {
     margin: 0 0 8px;
     font-size: 0.8125rem;
-    letter-spacing: 0.2em;
+    letter-spacing: var(--track-label);
     color: var(--warm-2);
 }
 
@@ -688,9 +696,10 @@ a {
 .section-head__title {
     margin: 0;
     font-family: var(--font-display);
+    font-weight: 600;
     font-size: clamp(2rem, 5vw, 3.5rem);
     line-height: 1.05;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
 }
 
 [dir="rtl"] .section-head__title {
@@ -754,34 +763,37 @@ a {
 .hero__name {
     display: inline-flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     margin: 0;
-    font-family: "Space Mono", ui-monospace, monospace;
+    font-family: var(--font-display);
     font-size: clamp(3rem, 10vw, 6.5rem);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 0.95;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.02em;
 }
 
 .hero__name-accent {
+    position: relative;
     color: var(--warm);
     text-shadow: 0 0 30px rgba(255, 140, 66, 0.5);
     animation: flicker 6s infinite;
 }
 
 .hero__cursor {
+    /* Out of flow, so both name lines stay optically centred. */
+    position: absolute;
+    left: calc(100% + 4px);
     color: var(--blue);
-    margin-inline-start: 4px;
     animation: pulse 1.2s infinite;
 }
 
 .hero__role {
     margin: 28px auto 0;
     max-width: 62ch;
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: clamp(0.9375rem, 1.7vw, 1.125rem);
     font-weight: 400;
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
     line-height: 1.7;
     color: var(--text-dim);
 }
@@ -851,7 +863,7 @@ a {
     color: var(--accent);
     text-decoration: none;
     font-size: 0.75rem;
-    letter-spacing: 0.2em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
 }
 
@@ -985,7 +997,7 @@ a {
 .chip {
     padding: 6px 12px;
     border: 1px solid var(--line);
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
     font-size: 0.8125rem;
     color: var(--blue-text);
     background: rgba(0, 0, 0, 0.3);
@@ -1081,6 +1093,7 @@ a {
 .xp-card__org {
     margin: 0;
     font-family: var(--font-display);
+    font-weight: 600;
     font-size: clamp(1.25rem, 2.4vw, 1.625rem);
     line-height: 1.25;
 }
@@ -1126,7 +1139,7 @@ a {
     padding: 12px 16px;
     border-bottom: 1px solid var(--line);
     font-size: 0.75rem;
-    letter-spacing: 0.12em;
+    letter-spacing: var(--track-label);
     color: var(--blue-text);
 }
 
@@ -1187,6 +1200,30 @@ a {
 @media (max-width: 1023px) {
     .xp {
         grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    /* The chamber sticks above the list; cards scroll underneath and the centred one is projected. */
+    .xp__chamber {
+        order: -1;
+        top: var(--sticky-top);
+        z-index: 3;
+        transition: top 0.25s var(--ease);
+        padding-bottom: 8px;
+        background: var(--bg);
+        box-shadow: 0 12px 16px -8px var(--bg), 0 -8px 0 0 var(--bg);
+    }
+    .xp__chamber .holo {
+        height: clamp(170px, 26vh, 240px);
+        background-color: var(--panel-solid);
+    }
+    .xp__hint {
+        margin-top: 8px;
+        min-height: 0;
+        font-size: 0.875rem;
+        line-height: 1.4;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 }
 
@@ -1224,6 +1261,7 @@ a {
     margin: 0;
     padding-inline-end: 48px;
     font-family: var(--font-display);
+    font-weight: 600;
     font-size: clamp(1.5rem, 4vw, 2.25rem);
     line-height: 1.15;
 }
@@ -1366,7 +1404,7 @@ a {
     padding: 4px 8px;
     font-size: 0.6875rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
@@ -1403,6 +1441,7 @@ a {
 .card__title {
     margin: 0 0 8px;
     font-family: var(--font-display);
+    font-weight: 600;
     font-size: 1.1875rem;
     line-height: 1.3;
 }
@@ -1491,9 +1530,10 @@ a {
 .page__title {
     margin: 0 0 16px;
     font-family: var(--font-display);
+    font-weight: 600;
     font-size: clamp(2rem, 6vw, 3.25rem);
     line-height: 1.08;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     outline: none;
 }
 
@@ -1508,7 +1548,7 @@ a {
 .project__meta {
     margin: 0 0 10px;
     font-size: 0.8125rem;
-    letter-spacing: 0.1em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--accent);
 }
@@ -1786,6 +1826,7 @@ a {
     align-items: center;
     gap: 8px;
     font-family: var(--font-display);
+    font-weight: 600;
     font-size: 1.125rem;
 }
 
@@ -1844,7 +1885,7 @@ a {
     margin: 0 0 8px;
     font-family: var(--font-display);
     font-size: clamp(1.375rem, 3vw, 2rem);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.25;
 }
 
@@ -1946,7 +1987,7 @@ a {
     border-radius: 2px;
     background: color-mix(in srgb, var(--ch) 22%, transparent);
     color: var(--text);
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
     font-size: 0.6875rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -2007,7 +2048,7 @@ a {
     justify-content: space-between;
     gap: 12px;
     font-size: 0.75rem;
-    letter-spacing: 0.1em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--blue-text);
 }
@@ -2034,7 +2075,7 @@ a {
     border-radius: 999px;
     background: rgba(8, 11, 16, 0.85);
     color: var(--ch, var(--accent));
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
     font-size: 0.8125rem;
     font-weight: 700;
     transform: translate(-50%, 6px);
@@ -2133,12 +2174,19 @@ a {
             "more";
         row-gap: 20px;
     }
+    /* The operator stays on screen while the channels scroll past it (scroll = hover). */
     .contact__stage {
-        position: relative;
-        top: 0;
+        position: sticky;
+        top: var(--sticky-top);
+        z-index: 3;
+        transition: top 0.25s var(--ease);
+        padding-bottom: 8px;
+        background: var(--bg);
+        box-shadow: 0 12px 16px -8px var(--bg), 0 -8px 0 0 var(--bg);
     }
     .operator {
         height: 280px;
+        background-color: var(--panel-solid);
     }
 }
 
@@ -2220,7 +2268,7 @@ a {
     bottom: 12px;
     left: calc(50% + 34px);
     font-size: 0.75rem;
-    letter-spacing: 0.15em;
+    letter-spacing: var(--track-label);
     color: var(--warm-2);
     opacity: calc(var(--p) * 1.4);
 }
@@ -2499,7 +2547,7 @@ a {
     border-radius: var(--radius);
     background: rgba(30, 136, 229, 0.12);
     color: var(--accent);
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
     font-size: 1.125rem;
     cursor: pointer;
     user-select: none;
@@ -2539,7 +2587,7 @@ a {
     gap: 8px;
     margin: 0;
     font-size: 0.75rem;
-    letter-spacing: 0.2em;
+    letter-spacing: var(--track-label);
     color: var(--blue-text);
 }
 
@@ -2589,5 +2637,67 @@ a {
     .card:hover,
     .btn:hover {
         transform: none;
+    }
+}
+
+/* ---------- 3D loading state (holograms + operator) ---------- */
+
+.holo__mount canvas,
+.operator__mount canvas {
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+}
+
+.holo__mount.is-ready canvas,
+.operator__mount.is-ready canvas {
+    opacity: 1;
+}
+
+.loader3d {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s var(--ease);
+}
+
+.loader3d.is-on {
+    opacity: 1;
+}
+
+.loader3d__ring {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid rgba(79, 195, 247, 0.18);
+    border-top-color: var(--accent);
+    box-shadow: 0 0 18px rgba(79, 195, 247, 0.25);
+    animation: loader3d-spin 0.9s linear infinite;
+}
+
+.loader3d__label {
+    font-size: 0.75rem;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--text-mute);
+}
+
+@keyframes loader3d-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loader3d__ring {
+        animation: none;
+    }
+    .holo__mount canvas,
+    .operator__mount canvas {
+        transition: none;
     }
 }

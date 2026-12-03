@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { setupHologramRenderer, createHologramInstance, createHologramAnimator } from "../hologramModels";
 import { maxPixelRatio, prefersReducedMotion, runWhileVisible } from "../lib/hooks";
+import { Loader3D } from "./ui";
 
 /** Disposes only what this chamber created (pedestal, lights) — never the shared model templates. */
 function disposeOwned(scene, keep) {
@@ -22,9 +23,10 @@ function disposeOwned(scene, keep) {
  * Each kind is instanced once per chamber and kept; switching kinds just toggles
  * visibility, so hovering quickly between items can never leave the stage empty.
  */
-export default function ProjectHologram({ kind, isMobile }) {
+export default function ProjectHologram({ kind, isMobile, loadingLabel }) {
     const mountRef = useRef(null);
     const ctxRef = useRef(null);
+    const [shownKind, setShownKind] = useState(null); // kind currently on stage (null = still loading)
 
     useEffect(() => {
         const mount = mountRef.current;
@@ -94,6 +96,7 @@ export default function ProjectHologram({ kind, isMobile }) {
                 inst.state.root.visible = k === ctx.current;
             });
             ctx.renderOnce?.();
+            setShownKind(ctx.instances.has(ctx.current) ? ctx.current : null);
         };
 
         if (ctx.instances.has(kind)) {
@@ -114,5 +117,11 @@ export default function ProjectHologram({ kind, isMobile }) {
         ctx.pending.set(kind, p);
     }, [kind, isMobile]);
 
-    return <div ref={mountRef} className="holo__mount" aria-hidden="true" />;
+    const loading = shownKind !== kind;
+    return (
+        <>
+            <div ref={mountRef} className={`holo__mount${loading ? "" : " is-ready"}`} aria-hidden="true" />
+            <Loader3D active={loading} label={loadingLabel} />
+        </>
+    );
 }

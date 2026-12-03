@@ -3,9 +3,10 @@ import { useLanguage } from "../i18n/LanguageProvider";
 import { getContactLinks } from "../i18n/translations";
 import { LtrSpan, MixedText } from "../i18n/bidi";
 import { SFX } from "../lib/sfx";
-import { hasWebGL, useInView, useReducedMotion } from "../lib/hooks";
+import { hasWebGL, useInView, useMediaQuery, useReducedMotion, useScrollFocus } from "../lib/hooks";
 import SectionHeader from "./SectionHeader";
 import Icon from "./Icons";
+import { Loader3D } from "./ui";
 
 const ContactOperator = lazy(() => import("./ContactOperator"));
 const LEAVE_DEBOUNCE_MS = 200;
@@ -121,7 +122,13 @@ export default function Contact({ mouseRef, muted, isMobile }) {
     const primary = links.filter((l) => l.primary);
     const secondary = links.filter((l) => !l.primary);
 
-    const [activeId, setActiveId] = useState(null);
+    const [activeId, setActiveIdState] = useState(null);
+    const activeRef = useRef(null); // latest active id, readable from scroll handlers without stale closures
+    const setActiveId = useCallback((next) => {
+        const v = typeof next === "function" ? next(activeRef.current) : next;
+        activeRef.current = v; // synchronous: scroll handlers in the same frame see it
+        setActiveIdState(v);
+    }, []);
     const [failed, setFailed] = useState(() => !hasWebGL());
     const [ready, setReady] = useState(false);
     const sectionRef = useRef(null);
@@ -132,7 +139,10 @@ export default function Contact({ mouseRef, muted, isMobile }) {
     const targetRef = useRef(null);
     const pulseRef = useRef(0);
     const anchorRef = useRef(null);
-    const near = useInView(sectionRef, { rootMargin: "500px 0px" });
+    // Start downloading the scan well before the section arrives (≈1 MB) so it is ready on arrival.
+    const near = useInView(sectionRef, { rootMargin: "1200px 0px" });
+    const [progress, setProgress] = useState(0);
+    const stacked = useMediaQuery("(max-width: 1023px)");
 
     // Keep the operator's target in sync with the active card (stage-relative, −1…1).
     const updateTarget = useCallback((id) => {
@@ -163,7 +173,7 @@ export default function Contact({ mouseRef, muted, isMobile }) {
             });
             updateTarget(id);
         },
-        [muted, updateTarget]
+        [muted, updateTarget, setActiveId]
     );
 
     const deactivate = useCallback(() => {
@@ -173,7 +183,7 @@ export default function Contact({ mouseRef, muted, isMobile }) {
             setActiveId(null);
             targetRef.current = null;
         }, LEAVE_DEBOUNCE_MS);
-    }, []);
+    }, [setActiveId]);
 
     const confirm = useCallback(
         (id) => {
@@ -194,6 +204,41 @@ export default function Contact({ mouseRef, muted, isMobile }) {
     const active = links.find((l) => l.id === activeId);
     const onError = useCallback(() => setFailed(true), []);
     const onReady = useCallback(() => setReady(true), []);
+    const onProgress = useCallback((p) => setProgress((prev) => (p - prev >= 0.05 || p >= 1 ? p : prev)), []);
+
+    // Single-column layouts: the operator stage sticks while scrolling, and the channel scrolled
+    // to the middle of the free area is "hovered" — the operator points at it.
+    const onScrollFocus = useCallback(
+        (id) => {
+            if (id) {
+                window.clearTimeout(leaveTimer.current);
+                setActiveId(id);
+                updateTarget(id);
+            } else {
+                setActiveId(null);
+                targetRef.current = null;
+            }
+        },
+        [updateTarget, setActiveId]
+    );
+    useScrollFocus({ enabled: stacked, itemsRef: cardRefs, obstacleRef: stageRef, onFocus: onScrollFocus });
+    // While the page scrolls, the active card moves on screen: keep the aim point on it.
+    useEffect(() => {
+        if (!stacked) return undefined;
+        let raf = 0;
+        const onScroll = () => {
+            if (!raf)
+                raf = requestAnimationFrame(() => {
+                    raf = 0;
+                    if (activeRef.current) updateTarget(activeRef.current);
+                });
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => {
+            cancelAnimationFrame(raf);
+            window.removeEventListener("scroll", onScroll);
+        };
+    }, [stacked, updateTarget]);
 
     const renderList = (list, isPrimary) =>
         list.map((c) => (
@@ -242,7 +287,7 @@ export default function Contact({ mouseRef, muted, isMobile }) {
                             <OperatorPoster text={t("contact.avatarFallback")} />
                         ) : (
                             <>
-                                {!ready && <OperatorPoster />}
+                                <Loader3D active={!ready} progress={progress} />
                                 {near && (
                                     <Suspense fallback={null}>
                                         <ContactOperator
@@ -254,6 +299,7 @@ export default function Contact({ mouseRef, muted, isMobile }) {
                                             isMobile={isMobile}
                                             onError={onError}
                                             onReady={onReady}
+                                            onProgress={onProgress}
                                         />
                                     </Suspense>
                                 )}

@@ -44,8 +44,10 @@ const ELBOW_REST = new THREE.Vector3(0, 0, -1); // …and elbows point back
 
 /* ------------------------------------------------------------------- rig */
 
-function loadGltf(loader, url) {
-    return new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
+function loadGltf(loader, url, onProgress) {
+    return new Promise((resolve, reject) =>
+        loader.load(url, resolve, (e) => e.lengthComputable && e.total && onProgress?.(e.loaded / e.total), reject)
+    );
 }
 
 /** Split a geometry into [triangles fully at z >= cut, the rest] (either may be null). */
@@ -218,7 +220,7 @@ function rigPerson(gltf, headsetGltf, clip) {
 
 /* --------------------------------------------------------------- component */
 
-export default function ContactOperator({ mouseRef, targetRef, pulseRef, anchorRef, reducedMotion, isMobile, onError, onReady }) {
+export default function ContactOperator({ mouseRef, targetRef, pulseRef, anchorRef, reducedMotion, isMobile, onError, onReady, onProgress }) {
     const mountRef = useRef(null);
 
     useEffect(() => {
@@ -666,7 +668,9 @@ export default function ContactOperator({ mouseRef, targetRef, pulseRef, anchorR
                 publishAnchor();
             };
 
+            onProgress?.(1);
             onReady?.();
+            mount.classList.add("is-ready"); // canvas fades in (see .operator__mount.is-ready)
             if (reducedMotion) renderStatic();
             else stopLoop = runWhileVisible(mount, frame, { rootMargin: "60px" });
 
@@ -686,7 +690,7 @@ export default function ContactOperator({ mouseRef, targetRef, pulseRef, anchorR
         };
 
         const loader = new GLTFLoader();
-        Promise.all([loadGltf(loader, MODEL_URL), loadGltf(loader, HEADSET_URL)])
+        Promise.all([loadGltf(loader, MODEL_URL, (p) => !disposed && onProgress?.(p)), loadGltf(loader, HEADSET_URL)])
             .then(([body, headset]) => {
                 const person = rigPerson(body, headset, [clipPlane]);
                 if (disposed) {
@@ -721,7 +725,7 @@ export default function ContactOperator({ mouseRef, targetRef, pulseRef, anchorR
             if (anchorRef) anchorRef.current = null;
             delete window.__naOperator;
         };
-    }, [mouseRef, targetRef, pulseRef, anchorRef, reducedMotion, isMobile, onError, onReady]);
+    }, [mouseRef, targetRef, pulseRef, anchorRef, reducedMotion, isMobile, onError, onReady, onProgress]);
 
     return <div ref={mountRef} className="operator__mount" />;
 }
